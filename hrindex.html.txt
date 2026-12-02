@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexCorp Ops | Internal Company Management Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="flex flex-1 min-h-screen">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:inset-auto">
+      <!-- Brand Header -->
+      <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/30">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-bold text-white tracking-tight text-base block leading-none">NexCorp Ops</span>
+            <span class="text-[11px] text-slate-400 font-medium">Enterprise Portal</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Core Modules</p>
+
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard Overview</span>
+        </button>
+
+        <button onclick="switchTab('employees')" data-nav="employees" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Employees & Teams</span>
+        </button>
+
+        <button onclick="switchTab('leaves')" data-nav="leaves" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>Leave & Holidays</span>
+          </span>
+          <span id="nav-pending-badge" class="bg-amber-500/20 text-amber-300 text-xs font-semibold px-2 py-0.5 rounded-full">2</span>
+        </button>
+
+        <button onclick="switchTab('payroll')" data-nav="payroll" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+          <span>Salary Structures</span>
+        </button>
+
+        <button onclick="switchTab('tasks')" data-nav="tasks" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+          <span>Tasks & Documents</span>
+        </button>
+      </nav>
+
+      <!-- Technical Architecture Badge Box -->
+      <div class="p-4 m-3 rounded-xl bg-slate-800/80 border border-slate-700/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            System Ready
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-mono">IST 00:00 Cron</span>
+        </div>
+        <div class="text-[11px] text-slate-400 space-y-1 leading-relaxed">
+          <p><strong class="text-slate-200">Backend:</strong> Spring Boot 3 (Java 21)</p>
+          <p><strong class="text-slate-200">DB:</strong> PostgreSQL (Supabase)</p>
+          <p><strong class="text-slate-200">Auth:</strong> JWT + BCrypt Active</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg font-bold text-slate-900">Dashboard Overview</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">Wednesday, 2 Dec 2026 • Asia/Kolkata (IST)</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Auth Role Switcher & Session Badge -->
+        <div class="flex items-center gap-3">
+          <!-- JWT Session Pill -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs text-slate-600" title="Stateless JWT session verified via Spring Security BCrypt">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span class="font-mono text-[11px]" id="jwt-role-claim">ROLE_HR_ADMIN</span>
+          </div>
+
+          <!-- Role Switcher Toggle -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="role-admin-btn" onclick="switchRole('ADMIN')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">
+              HR / Admin
+            </button>
+            <button id="role-emp-btn" onclick="switchRole('EMPLOYEE')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Employee
+            </button>
+          </div>
+
+          <!-- Active User Profile -->
+          <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+            <div id="user-avatar" class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-200">
+              PS
+            </div>
+            <div class="hidden sm:block text-left">
+              <p id="user-name" class="text-xs font-semibold text-slate-900 leading-tight">Priya Sharma</p>
+              <p id="user-title" class="text-[11px] text-slate-500">VP People & Ops</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASHBOARD OVERVIEW                                 -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+          <!-- Role Context Banner -->
+          <div id="role-banner" class="bg-gradient-to-r from-indigo-600 to-slate-900 rounded-2xl p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-indigo-100 mb-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="banner-badge">Admin & HR Control View</span>
+              </span>
+              <h2 id="banner-heading" class="text-xl font-bold">Welcome back, Priya Sharma</h2>
+              <p id="banner-subtext" class="text-sm text-indigo-100/90 mt-0.5">You have full administrative access to manage employees, approve leave queues, and preview monthly payroll runs.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="openAddEmployeeModal()" class="admin-only px-4 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Add Employee
+              </button>
+              <button onclick="switchTab('leaves')" class="px-4 py-2 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i> Apply Leave
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Total Employees</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-total-employees" class="text-2xl font-bold text-slate-900 mt-3">8</p>
+              <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3 h-3"></i> +2 joined this quarter
+              </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Active Teams</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p class="text-2xl font-bold text-slate-900 mt-3">4</p>
+              <p class="text-xs text-slate-500 mt-1">Eng, Product, HR, Finance</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Pending Leaves</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-pending-leaves" class="text-2xl font-bold text-slate-900 mt-3">2</p>
+              <p class="text-xs text-amber-600 font-medium mt-1">Awaiting HR sign-off</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Upcoming Holiday</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="party-popper" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p class="text-lg font-bold text-slate-900 mt-3 truncate">Christmas Day</p>
+              <p class="text-xs text-slate-500 mt-1">25 Dec 2026 (Fri)</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Monthly Payroll</span>
+                <div class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+                  <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-payroll" class="text-2xl font-bold text-slate-900 mt-3">₹9.45L</p>
+              <p class="text-xs text-slate-500 mt-1">Scheduled: 31 Dec 2026</p>
+            </div>
+          </div>
+
+          <!-- Two-Column Overview Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Upcoming Company Holidays -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Upcoming Holidays</h3>
+                  <p class="text-xs text-slate-500">PostgreSQL `holidays` table</p>
+                </div>
+                <button onclick="switchTab('leaves')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View All</button>
+              </div>
+              <div id="dashboard-holidays-list" class="space-y-3 flex-1"></div>
+            </div>
+
+            <!-- Recent Tasks & Storage Uploads -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Recent Operations Tasks & Storage Files</h3>
+                  <p class="text-xs text-slate-500">Bucket storage limit enforced at <span class="font-semibold text-slate-700">5.0 MB max per file</span></p>
+                </div>
+                <button onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 self-start sm:self-auto">Manage Tasks →</button>
+              </div>
+              <div id="dashboard-tasks-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: EMPLOYEES & TEAMS DIRECTORY                        -->
+        <!-- ========================================================= -->
+        <section id="tab-employees" class="tab-section hidden space-y-6">
+          <!-- Team Summary Pills -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="team-cards-container"></div>
+
+          <!-- Directory Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Employee Directory</h2>
+                <p class="text-xs text-slate-500">Synced with `employees` & `teams` relational tables</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <!-- Search -->
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="emp-search" oninput="renderEmployees()" placeholder="Search name, ID, role..." class="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-56" />
+                </div>
+
+                <!-- Team Filter -->
+                <select id="emp-team-filter" onchange="renderEmployees()" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="ALL">All Teams</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Product & Design">Product & Design</option>
+                  <option value="People & HR">People & HR</option>
+                  <option value="Finance & Ops">Finance & Ops</option>
+                </select>
+
+                <!-- Add Employee Button (Admin Only) -->
+                <button onclick="openAddEmployeeModal()" class="admin-only px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add Employee
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-5">Employee</th>
+                    <th class="py-3.5 px-4">Team</th>
+                    <th class="py-3.5 px-4">Designation</th>
+                    <th class="py-3.5 px-4">Salary Grade</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="employees-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: LEAVE & HOLIDAYS MANAGEMENT                        -->
+        <!-- ========================================================= -->
+        <section id="tab-leaves" class="tab-section hidden space-y-6">
+          <!-- Leave Balance Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Casual Leave (CL)</span>
+                <p class="text-2xl font-bold text-slate-900 mt-1"><span id="bal-cl">8</span> <span class="text-sm font-normal text-slate-400">/ 12 days</span></p>
+                <p class="text-xs text-slate-500 mt-1">Resets Jan 1 • Carry-forward: No</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="sun" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Sick Leave (SL)</span>
+                <p class="text-2xl font-bold text-slate-900 mt-1"><span id="bal-sl">6</span> <span class="text-sm font-normal text-slate-400">/ 8 days</span></p>
+                <p class="text-xs text-slate-500 mt-1">Medical note required &gt; 2 days</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Earned Leave (EL)</span>
+                <p class="text-2xl font-bold text-slate-900 mt-1"><span id="bal-el">14</span> <span class="text-sm font-normal text-slate-400">/ 18 days</span></p>
+                <p class="text-xs text-slate-500 mt-1">Accrued monthly via 00:00 IST job</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="palmtree" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Apply for Leave Form -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <h3 class="font-bold text-slate-900 text-base mb-1">Apply for Leave</h3>
+              <p class="text-xs text-slate-500 mb-4">Submit request into `leave_requests` workflow</p>
+
+              <form id="leave-apply-form" onsubmit="handleLeaveSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Leave Type</label>
+                  <select id="leave-type-input" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="Casual Leave">Casual Leave (CL)</option>
+                    <option value="Sick Leave">Sick Leave (SL)</option>
+                    <option value="Earned Leave">Earned Leave (EL)</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">From Date</label>
+                    <input type="date" id="leave-from-input" value="2026-12-10" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">To Date</label>
+                    <input type="date" id="leave-to-input" value="2026-12-11" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Reason</label>
+                  <textarea id="leave-reason-input" rows="3" required placeholder="Brief reason for leave..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                  Submit Leave Request
+                </button>
+              </form>
+            </div>
+
+            <!-- Leave Requests Queue & 2026 Holiday Calendar -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Leave Requests List -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-base">Leave Requests Queue</h3>
+                    <p class="text-xs text-slate-500" id="leave-queue-subtitle">Approve or reject team leave applications (HR/Admin privileges active)</p>
+                  </div>
+                </div>
+                <div id="leave-requests-list" class="space-y-3"></div>
+              </div>
+
+              <!-- 2026 Indian Company Holiday Calendar -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-base">2026 Company Holiday Calendar (India)</h3>
+                    <p class="text-xs text-slate-500">Gazetted & Restricted company holidays</p>
+                  </div>
+                  <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">FY 2026</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="full-holidays-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: SALARY STRUCTURES & PAYROLL                        -->
+        <!-- ========================================================= -->
+        <section id="tab-payroll" class="tab-section hidden space-y-6">
+          <!-- Salary Structure Grade Cards -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Compensation & Salary Structures</h2>
+                <p class="text-xs text-slate-500">Standardized CTC bands from `salary_structures` table (INR ₹ / Month)</p>
+              </div>
+              <span class="text-xs px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-semibold self-start sm:self-auto">
+                Payroll Cycle: Dec 2026
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="salary-grades-grid"></div>
+          </div>
+
+          <!-- Employee Payroll Breakdown Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Monthly Payroll Register</h3>
+                <p class="text-xs text-slate-500">Click "Preview Payslip" to inspect itemized earnings & statutory deductions</p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-5">Employee</th>
+                    <th class="py-3.5 px-4">Grade</th>
+                    <th class="py-3.5 px-4">Basic + HRA</th>
+                    <th class="py-3.5 px-4">Special Allow.</th>
+                    <th class="py-3.5 px-4">PF & TDS</th>
+                    <th class="py-3.5 px-4">Net Take-Home</th>
+                    <th class="py-3.5 px-5 text-right">Payslip</th>
+                  </tr>
+                </thead>
+                <tbody id="payroll-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: TASKS & COMPANY DOCUMENTS                          -->
+        <!-- ========================================================= -->
+        <section id="tab-tasks" class="tab-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Create Task & Upload Document Form -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <h3 class="font-bold text-slate-900 text-base mb-1">New Task / Document Upload</h3>
+              <p class="text-xs text-slate-500 mb-4">Uploads validate the <span class="font-semibold text-slate-700">5 MB per file</span> bucket limit</p>
+
+              <form id="task-create-form" onsubmit="handleTaskSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Task / Document Title</label>
+                  <input type="text" id="task-title-input" required placeholder="e.g., Q4 Form-16 Tax Proofs" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Assignee</label>
+                    <select id="task-assignee-input" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="Aarav Patel">Aarav Patel</option>
+                      <option value="Priya Sharma">Priya Sharma</option>
+                      <option value="Rohan Verma">Rohan Verma</option>
+                      <option value="Ananya Iyer">Ananya Iyer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+                    <select id="task-priority-input" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="High">High</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- File Attachment Input with 5MB check -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Attach File (Max 5 MB)</label>
+                  <div class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center hover:border-indigo-400 transition bg-slate-50/60">
+                    <input type="file" id="task-file-input" onchange="validateSelectedFile(this)" class="hidden" />
+                    <label for="task-file-input" class="cursor-pointer flex flex-col items-center gap-1">
+                      <i data-lucide="upload-cloud" class="w-5 h-5 text-indigo-600"></i>
+                      <span id="file-label-text" class="text-xs font-medium text-slate-700">Click to select PDF, PNG, or DOCX</span>
+                      <span class="text-[11px] text-slate-400">Supabase Storage Bucket • Max 5.00 MB</span>
+                    </label>
+                  </div>
+                  <p id="file-error-msg" class="text-xs text-rose-600 font-medium mt-1.5 hidden"></p>
+                </div>
+
+                <button type="submit" id="task-submit-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                  Create Task & Save File
+                </button>
+              </form>
+            </div>
+
+            <!-- Tasks Board / List -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Active Operations Tasks & Attachments</h3>
+                  <p class="text-xs text-slate-500">Click status badges to toggle completion</p>
+                </div>
+                <span id="task-count-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">4 Tasks</span>
+              </div>
+              <div id="full-tasks-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- System Architecture Readiness Footer -->
+      <footer class="bg-white border-t border-slate-200 px-4 sm:px-6 py-3.5 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
+            <span class="font-semibold text-slate-700">NexCorp Internal Ops v1.0</span>
+            <span>•</span>
+            <span>Stack: <strong class="text-slate-700">Java 21 / Spring Boot 3</strong> + <strong class="text-slate-700">PostgreSQL (Supabase)</strong></span>
+            <span>•</span>
+            <span>Reverse Proxy: <strong class="text-slate-700">nginx + Let's Encrypt SSL</strong></span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Nightly Accrual Cron: 00:00 IST
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD EMPLOYEE                                     -->
+  <!-- ========================================================= -->
+  <div id="add-employee-modal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Add New Employee</h3>
+          <p class="text-xs text-slate-500">Creates record in `employees` with BCrypt password hash</p>
+        </div>
+        <button onclick="closeAddEmployeeModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAddEmployee(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input type="text" id="new-emp-name" required placeholder="e.g., Siddharth Nair" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
+            <input type="email" id="new-emp-email" required placeholder="siddharth@nexcorp.in" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Team</label>
+            <select id="new-emp-team" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Engineering">Engineering</option>
+              <option value="Product & Design">Product & Design</option>
+              <option value="People & HR">People & HR</option>
+              <option value="Finance & Ops">Finance & Ops</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Designation</label>
+            <input type="text" id="new-emp-role" required placeholder="Backend Engineer" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Salary Grade</label>
+            <select id="new-emp-grade" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="L1 - Associate">L1 - Associate (₹65k/mo)</option>
+              <option value="L2 - Senior" selected>L2 - Senior (₹1.15L/mo)</option>
+              <option value="L3 - Lead / VP">L3 - Lead / VP (₹1.80L/mo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddEmployeeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            Save Employee
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: PAYSLIP PREVIEW                                  -->
+  <!-- ========================================================= -->
+  <div id="payslip-modal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-5">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">NexCorp Technologies Pvt. Ltd.</span>
+          <h3 class="font-bold text-slate-900 text-lg mt-0.5">Payslip — December 2026</h3>
+          <p id="ps-emp-meta" class="text-xs text-slate-500 mt-0.5">EMP-101 • Engineering</p>
+        </div>
+        <button onclick="closePayslipModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+        <div>
+          <span class="text-slate-500 block">Employee Name</span>
+          <span id="ps-name" class="font-bold text-slate-900 text-sm">Aarav Patel</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Salary Structure</span>
+          <span id="ps-grade" class="font-semibold text-slate-800">L2 - Senior</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Bank Account</span>
+          <span class="font-mono text-slate-700">HDFC •••• 4829</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Paid Days</span>
+          <span class="font-semibold text-slate-800">31 / 31 Days</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <!-- Earnings -->
+        <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <p class="font-bold text-slate-800 border-b border-slate-100 pb-1.5">Earnings</p>
+          <div class="flex justify-between"><span class="text-slate-600">Basic Salary (50%)</span><span id="ps-basic" class="font-semibold">₹57,500</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">HRA (20%)</span><span id="ps-hra" class="font-semibold">₹23,000</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Special Allowance</span><span id="ps-special" class="font-semibold">₹34,500</span></div>
+          <div class="flex justify-between pt-2 border-t border-slate-100 font-bold text-slate-900">
+            <span>Gross Earnings</span><span id="ps-gross">₹1,15,000</span>
+          </div>
+        </div>
+
+        <!-- Deductions -->
+        <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <p class="font-bold text-slate-800 border-b border-slate-100 pb-1.5">Deductions</p>
+          <div class="flex justify-between"><span class="text-slate-600">EPF Contribution</span><span id="ps-pf" class="font-semibold text-rose-600">-₹6,900</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Professional Tax</span><span class="font-semibold text-rose-600">-₹200</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Income Tax (TDS)</span><span id="ps-tds" class="font-semibold text-rose-600">-₹8,400</span></div>
+          <div class="flex justify-between pt-2 border-t border-slate-100 font-bold text-rose-700">
+            <span>Total Deductions</span><span id="ps-deductions">-₹15,500</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-emerald-800 block">Net Take-Home Pay</span>
+          <span class="text-[11px] text-emerald-600">Credited via NEFT on 31 Dec 2026</span>
+        </div>
+        <span id="ps-net" class="text-xl font-bold text-emerald-900">₹99,500</span>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="showToast('Payslip PDF generated via Spring Boot Jasper/OpenPDF service', 'success')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
+        </button>
+        <button onclick="closePayslipModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & MOCK DATA STORE                       -->
+  <!-- ========================================================= -->
+  <script>
+    // Current Session Role State ('ADMIN' or 'EMPLOYEE')
+    let currentRole = 'ADMIN';
+
+    // Salary Structure Definitions (mirrors PostgreSQL `salary_structures`)
+    const salaryGrades = [
+      {
+        grade: 'L1 - Associate',
+        gross: 65000,
+        basic: 32500,
+        hra: 13000,
+        special: 19500,
+        pf: 3900,
+        tds: 2100,
+        desc: 'Junior Engineers, Analysts & Ops Coordinators'
+      },
+      {
+        grade: 'L2 - Senior',
+        gross: 115000,
+        basic: 57500,
+        hra: 23000,
+        special: 34500,
+        pf: 6900,
+        tds: 8400,
+        desc: 'Senior Engineers, Product Designers & HR Specialists'
+      },
+      {
+        grade: 'L3 - Lead / VP',
+        gross: 180000,
+        basic: 90000,
+        hra: 36000,
+        special: 54000,
+        pf: 10800,
+        tds: 21500,
+        desc: 'Engineering Managers, Department Heads & VPs'
+      }
+    ];
+
+    // Employees Dataset (mirrors PostgreSQL `employees` & `teams`)
+    let employees = [
+      { id: 'EMP-101', name: 'Priya Sharma', email: 'priya.sharma@nexcorp.in', team: 'People & HR', role: 'VP People & Ops', grade: 'L3 - Lead / VP', status: 'Active' },
+      { id: 'EMP-102', name: 'Aarav Patel', email: 'aarav.patel@nexcorp.in', team: 'Engineering', role: 'Senior Java Architect', grade: 'L2 - Senior', status: 'Active' },
+      { id: 'EMP-103', name: 'Ananya Iyer', email: 'ananya.iyer@nexcorp.in', team: 'Product & Design', role: 'Lead Product Designer', grade: 'L3 - Lead / VP', status: 'Active' },
+      { id: 'EMP-104', name: 'Rohan Verma', email: 'rohan.verma@nexcorp.in', team: 'Engineering', role: 'Full-Stack Developer', grade: 'L2 - Senior', status: 'On Leave' },
+      { id: 'EMP-105', name: 'Meera Krishnan', email: 'meera.k@nexcorp.in', team: 'Finance & Ops', role: 'Payroll & Compliance Lead', grade: 'L2 - Senior', status: 'Active' },
+      { id: 'EMP-106', name: 'Vikramaditya Rao', email: 'vikram.rao@nexcorp.in', team: 'Engineering', role: 'DevOps & Cloud Engineer', grade: 'L2 - Senior', status: 'Active' },
+      { id: 'EMP-107', name: 'Sneha Reddy', email: 'sneha.reddy@nexcorp.in', team: 'People & HR', role: 'Talent Acquisition Partner', grade: 'L1 - Associate', status: 'Active' },
+      { id: 'EMP-108', name: 'Karthik Nair', email: 'karthik.nair@nexcorp.in', team: 'Product & Design', role: 'Associate PM', grade: 'L1 - Associate', status: 'Active' }
+    ];
+
+    // Indian Company Holidays 2026 (mirrors PostgreSQL `holidays`)
+    const holidays = [
+      { date: '26 Jan 2026', day: 'Monday', name: 'Republic Day', type: 'National Holiday' },
+      { date: '04 Mar 2026', day: 'Wednesday', name: 'Holi', type: 'Gazetted Holiday' },
+      { date: '14 Apr 2026', day: 'Tuesday', name: 'Dr. Ambedkar Jayanti / Ugadi', type: 'Regional Holiday' },
+      { date: '01 May 2026', day: 'Friday', name: 'May Day / Labour Day', type: 'Gazetted Holiday' },
+      { date: '15 Aug 2026', day: 'Saturday', name: 'Independence Day', type: 'National Holiday' },
+      { date: '02 Oct 2026', day: 'Friday', name: 'Gandhi Jayanti', type: 'National Holiday' },
+      { date: '08 Nov 2026', day: 'Sunday', name: 'Diwali (Deepavali)', type: 'Gazetted Holiday' },
+      { date: '25 Dec 2026', day: 'Friday', name: 'Christmas Day', type: 'Gazetted Holiday' }
+    ];
+
+    // Leave Requests Queue
+    let leaveRequests = [
+      { id: 'LR-204', employee: 'Rohan Verma', team: 'Engineering', type: 'Casual Leave', dates: '02 Dec – 04 Dec 2026', days: 3, reason: 'Attending cousin wedding in Jaipur', status: 'Pending' },
+      { id: 'LR-205', employee: 'Sneha Reddy', team: 'People & HR', type: 'Sick Leave', dates: '07 Dec 2026', days: 1, reason: 'Dental appointment & recovery', status: 'Pending' },
+      { id: 'LR-201', employee: 'Aarav Patel', team: 'Engineering', type: 'Earned Leave', dates: '18 Nov – 20 Nov 2026', days: 3, reason: 'Family trip to Coorg', status: 'Approved' }
+    ];
+
+    // Tasks & Documents (respecting 5 MB file limit)
+    let tasks = [
+      { id: 'TSK-41', title: 'Upload Q4 Investment & HRA Tax Proofs', assignee: 'Aarav Patel', priority: 'High', fileName: 'Aarav_HRA_Receipts_2026.pdf', fileSizeMB: 1.84, status: 'In Progress' },
+      { id: 'TSK-42', title: 'Verify Supabase S3 Storage Bucket Lifecycle Rules', assignee: 'Vikramaditya Rao', priority: 'High', fileName: 'storage_policy_v2.json', fileSizeMB: 0.12, status: 'Completed' },
+      { id: 'TSK-43', title: 'Updated Employee Handbook & POSH Policy 2026', assignee: 'Priya Sharma', priority: 'Medium', fileName: 'NexCorp_Handbook_2026.pdf', fileSizeMB: 4.15, status: 'Completed' },
+      { id: 'TSK-44', title: 'December Payroll Bank Disbursement Sheet', assignee: 'Meera Krishnan', priority: 'Medium', fileName: 'Dec2026_Salary_Draft.xlsx', fileSizeMB: 0.92, status: 'In Progress' }
+    ];
+
+    let selectedUploadFile = null;
+
+    // Format INR Currency
+    function formatINR(num) {
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    // Toast Notification Helper (Replaces alert())
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-950 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-indigo-500'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-lg text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Mobile Sidebar Toggle
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    // Tab Navigation
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabKey}`).classList.remove('hidden');
+
+      const titles = {
+        dashboard: 'Dashboard Overview',
+        employees: 'Employees & Teams Directory',
+        leaves: 'Leave & Holidays Management',
+        payroll: 'Salary Structures & Payroll',
+        tasks: 'Tasks & Company Documents'
+      };
+      document.getElementById('page-title').textContent = titles[tabKey];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabKey) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+        }
+      });
+
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    // Role Switcher (HR/Admin vs. Standard Employee)
+    function switchRole(role) {
+      currentRole = role;
+      const adminBtn = document.getElementById('role-admin-btn');
+      const empBtn = document.getElementById('role-emp-btn');
+      const jwtClaim = document.getElementById('jwt-role-claim');
+      const avatar = document.getElementById('user-avatar');
+      const userName = document.getElementById('user-name');
+      const userTitle = document.getElementById('user-title');
+
+      if (role === 'ADMIN') {
+        adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
+        empBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        jwtClaim.textContent = 'ROLE_HR_ADMIN';
+        avatar.textContent = 'PS';
+        userName.textContent = 'Priya Sharma';
+        userTitle.textContent = 'VP People & Ops';
+        document.getElementById('banner-badge').textContent = 'Admin & HR Control View';
+        document.getElementById('banner-heading').textContent = 'Welcome back, Priya Sharma';
+        document.getElementById('banner-subtext').textContent = 'You have full administrative access to manage employees, approve leave queues, and preview monthly payroll runs.';
+        document.getElementById('leave-queue-subtitle').textContent = 'Approve or reject team leave applications (HR/Admin privileges active)';
+      } else {
+        empBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
+        adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        jwtClaim.textContent = 'ROLE_EMPLOYEE';
+        avatar.textContent = 'AP';
+        userName.textContent = 'Aarav Patel';
+        userTitle.textContent = 'Senior Java Architect';
+        document.getElementById('banner-badge').textContent = 'Employee Self-Service View';
+        document.getElementById('banner-heading').textContent = 'Welcome back, Aarav Patel';
+        document.getElementById('banner-subtext').textContent = 'View your leave balances, submit new leave requests, download payslips, and upload task documents.';
+        document.getElementById('leave-queue-subtitle').textContent = 'Read-only status view (Switch to HR / Admin role to approve requests)';
+      }
+
+      // Toggle Admin-Only UI controls
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.style.display = role === 'ADMIN' ? '' : 'none';
+      });
+
+      renderEmployees();
+      renderLeaveRequests();
+      renderPayroll();
+      showToast(`Switched JWT session context to ${role === 'ADMIN' ? 'HR / Admin (Priya Sharma)' : 'Employee (Aarav Patel)'}`, 'info');
+    }
+
+    // Render Dashboard Widgets
+    function renderDashboard() {
+      // KPI updates
+      document.getElementById('kpi-total-employees').textContent = employees.length;
+      const pendingCount = leaveRequests.filter(l => l.status === 'Pending').length;
+      document.getElementById('kpi-pending-leaves').textContent = pendingCount;
+      document.getElementById('nav-pending-badge').textContent = pendingCount;
+
+      // Calculate total gross monthly payroll
+      const totalPayroll = employees.reduce((sum, emp) => {
+        const g = salaryGrades.find(s => s.grade === emp.grade);
+        return sum + (g ? g.gross : 0);
+      }, 0);
+      document.getElementById('kpi-payroll').textContent = '₹' + (totalPayroll / 100000).toFixed(2) + 'L';
+
+      // Upcoming Holidays (last 4 of the year)
+      const dashHolidays = document.getElementById('dashboard-holidays-list');
+      dashHolidays.innerHTML = holidays.slice(4).map(h => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${h.name}</p>
+            <p class="text-[11px] text-slate-500">${h.type}</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${h.date}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Recent Tasks & Files
+      const dashTasks = document.getElementById('dashboard-tasks-list');
+      dashTasks.innerHTML = tasks.slice(0, 4).map(t => `
+        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg ${t.status === 'Completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="${t.status === 'Completed' ? 'check-circle-2' : 'file-text'}" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">${t.title}</p>
+              <p class="text-[11px] text-slate-500">Assigned to <span class="font-medium text-slate-700">${t.assignee}</span> • File: <span class="font-mono text-slate-600">${t.fileName}</span> (${t.fileSizeMB} MB)</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full self-start sm:self-center ${t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+            ${t.status}
+          </span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Render Employees & Teams
+    function renderEmployees() {
+      const search = (document.getElementById('emp-search')?.value || '').toLowerCase();
+      const teamFilter = document.getElementById('emp-team-filter')?.value || 'ALL';
+
+      // Team Summary Cards
+      const teams = ['Engineering', 'Product & Design', 'People & HR', 'Finance & Ops'];
+      const teamColors = {
+        'Engineering': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        'Product & Design': 'bg-sky-50 text-sky-700 border-sky-100',
+        'People & HR': 'bg-rose-50 text-rose-700 border-rose-100',
+        'Finance & Ops': 'bg-emerald-50 text-emerald-700 border-emerald-100'
+      };
+
+      document.getElementById('team-cards-container').innerHTML = teams.map(team => {
+        const count = employees.filter(e => e.team === team).length;
+        return `
+          <div onclick="document.getElementById('emp-team-filter').value='${team}'; renderEmployees();" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-indigo-300 shadow-sm transition">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${teamColors[team]}">${team}</span>
+            <p class="text-xl font-bold text-slate-900 mt-2">${count} <span class="text-xs font-normal text-slate-500">members</span></p>
+          </div>
+        `;
+      }).join('');
+
+      // Filtered Directory Rows
+      const filtered = employees.filter(e => {
+        const matchesTeam = teamFilter === 'ALL' || e.team === teamFilter;
+        const matchesSearch = e.name.toLowerCase().includes(search) || e.id.toLowerCase().includes(search) || e.role.toLowerCase().includes(search);
+        return matchesTeam && matchesSearch;
+      });
+
+      const tbody = document.getElementById('employees-table-body');
+      tbody.innerHTML = filtered.map(emp => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3.5 px-5">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">
+                ${emp.name.split(' ').map(n => n[0]).join('')}
+              </div>
+              <div>
+                <p class="font-semibold text-slate-900 text-xs">${emp.name} <span class="text-[11px] font-mono text-slate-400">(${emp.id})</span></p>
+                <p class="text-[11px] text-slate-500">${emp.email}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${teamColors[emp.team] || 'bg-slate-100 text-slate-700'}">${emp.team}</span>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-700 font-medium">${emp.role}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-600">${emp.grade}</td>
+          <td class="py-3.5 px-4">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${emp.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+              <span class="w-1.5 h-1.5 rounded-full ${emp.status === 'Active' ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+              ${emp.status}
+            </span>
+          </td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openPayslipModal('${emp.id}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+              Payslip
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Add Employee Modal Controls
+    function openAddEmployeeModal() {
+      if (currentRole !== 'ADMIN') {
+        showToast('Only HR / Admin users can add new employees', 'error');
+        return;
+      }
+      const modal = document.getElementById('add-employee-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddEmployeeModal() {
+      const modal = document.getElementById('add-employee-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddEmployee(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-emp-name').value.trim();
+      const email = document.getElementById('new-emp-email').value.trim();
+      const team = document.getElementById('new-emp-team').value;
+      const role = document.getElementById('new-emp-role').value.trim();
+      const grade = document.getElementById('new-emp-grade').value;
+
+      const nextNum = 101 + employees.length;
+      employees.unshift({
+        id: `EMP-${nextNum}`,
+        name,
+        email,
+        team,
+        role,
+        grade,
+        status: 'Active'
+      });
+
+      e.target.reset();
+      closeAddEmployeeModal();
+      renderEmployees();
+      renderPayroll();
+      renderDashboard();
+      showToast(`Added ${name} (EMP-${nextNum}) to PostgreSQL employees table`, 'success');
+    }
+
+    // Render Leave Requests & Full Holiday Calendar
+    function renderLeaveRequests() {
+      const list = document.getElementById('leave-requests-list');
+      list.innerHTML = leaveRequests.map(lr => {
+        const statusStyles = {
+          Pending: 'bg-amber-50 text-amber-700 border-amber-200',
+          Approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          Rejected: 'bg-rose-50 text-rose-700 border-rose-200'
+        };
+
+        const actionButtons = (currentRole === 'ADMIN' && lr.status === 'Pending')
+          ? `<div class="flex items-center gap-2">
+              <button onclick="updateLeaveStatus('${lr.id}', 'Approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Approve</button>
+              <button onclick="updateLeaveStatus('${lr.id}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">Reject</button>
+            </div>`
+          : `<span class="text-xs font-semibold px-3 py-1 rounded-full border ${statusStyles[lr.status]}">${lr.status}</span>`;
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-slate-900">${lr.employee}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">${lr.type}</span>
+                <span class="text-[11px] text-slate-400">• ${lr.days} day(s)</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${lr.reason}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5 font-medium">${lr.dates} (${lr.team})</p>
+            </div>
+            <div class="shrink-0">${actionButtons}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Full 2026 Holiday Calendar Grid
+      document.getElementById('full-holidays-grid').innerHTML = holidays.map(h => `
+        <div class="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${h.name}</p>
+            <p class="text-[11px] text-slate-500">${h.day} • ${h.type}</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">${h.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function handleLeaveSubmit(e) {
+      e.preventDefault();
+      const type = document.getElementById('leave-type-input').value;
+      const from = document.getElementById('leave-from-input').value;
+      const to = document.getElementById('leave-to-input').value;
+      const reason = document.getElementById('leave-reason-input').value.trim();
+
+      const applicant = currentRole === 'ADMIN' ? 'Priya Sharma' : 'Aarav Patel';
+      const team = currentRole === 'ADMIN' ? 'People & HR' : 'Engineering';
+
+      leaveRequests.unshift({
+        id: 'LR-' + (206 + leaveRequests.length),
+        employee: applicant,
+        team,
+        type,
+        dates: `${from} to ${to}`,
+        days: 2,
+        reason,
+        status: 'Pending'
+      });
+
+      e.target.reset();
+      renderLeaveRequests();
+      renderDashboard();
+      showToast('Leave request submitted to HR approval queue', 'success');
+    }
+
+    function updateLeaveStatus(id, newStatus) {
+      const req = leaveRequests.find(r => r.id === id);
+      if (!req) return;
+      req.status = newStatus;
+
+      // Deduct sample balance if approved
+      if (newStatus === 'Approved') {
+        if (req.type.includes('Casual')) {
+          const el = document.getElementById('bal-cl');
+          el.textContent = Math.max(0, parseInt(el.textContent) - req.days);
+        } else if (req.type.includes('Sick')) {
+          const el = document.getElementById('bal-sl');
+          el.textContent = Math.max(0, parseInt(el.textContent) - req.days);
+        }
+      }
+
+      renderLeaveRequests();
+      renderDashboard();
+      showToast(`Leave request ${id} marked as ${newStatus}`, newStatus === 'Approved' ? 'success' : 'info');
+    }
+
+    // Render Salary Structures & Payroll Table
+    function renderPayroll() {
+      // Grade Cards
+      document.getElementById('salary-grades-grid').innerHTML = salaryGrades.map(g => {
+        const net = g.gross - g.pf - g.tds - 200;
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${g.grade}</span>
+              <span class="text-base font-bold text-slate-900">${formatINR(g.gross)}<span class="text-xs font-normal text-slate-500">/mo</span></span>
+            </div>
+            <p class="text-xs text-slate-500">${g.desc}</p>
+            <div class="text-xs space-y-1 pt-2 border-t border-slate-200/80">
+              <div class="flex justify-between"><span class="text-slate-500">Basic + HRA:</span><span class="font-medium">${formatINR(g.basic + g.hra)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Special Allowance:</span><span class="font-medium">${formatINR(g.special)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Statutory PF + TDS:</span><span class="text-rose-600 font-medium">-${formatINR(g.pf + g.tds + 200)}</span></div>
+              <div class="flex justify-between pt-1 font-bold text-emerald-700"><span>Est. Net Pay:</span><span>${formatINR(net)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Payroll Register Rows
+      const visibleEmployees = currentRole === 'ADMIN'
+        ? employees
+        : employees.filter(e => e.id === 'EMP-102'); // Aarav Patel in Employee view
+
+      document.getElementById('payroll-table-body').innerHTML = visibleEmployees.map(emp => {
+        const g = salaryGrades.find(s => s.grade === emp.grade) || salaryGrades[1];
+        const totalDed = g.pf + g.tds + 200;
+        const net = g.gross - totalDed;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-5">
+              <p class="font-semibold text-slate-900 text-xs">${emp.name}</p>
+              <p class="text-[11px] text-slate-500">${emp.id} • ${emp.team}</p>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-700">${emp.grade}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${formatINR(g.basic + g.hra)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${formatINR(g.special)}</td>
+            <td class="py-3.5 px-4 text-xs text-rose-600 font-medium">-${formatINR(totalDed)}</td>
+            <td class="py-3.5 px-4 text-xs font-bold text-emerald-700">${formatINR(net)}</td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="openPayslipModal('${emp.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                Preview Payslip
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPayslipModal(empId) {
+      const emp = employees.find(e => e.id === empId) || employees[0];
+      const g = salaryGrades.find(s => s.grade === emp.grade) || salaryGrades[1];
+      const totalDed = g.pf + g.tds + 200;
+      const net = g.gross - totalDed;
+
+      document.getElementById('ps-emp-meta').textContent = `${emp.id} • ${emp.team} • ${emp.role}`;
+      document.getElementById('ps-name').textContent = emp.name;
+      document.getElementById('ps-grade').textContent = emp.grade;
+      document.getElementById('ps-basic').textContent = formatINR(g.basic);
+      document.getElementById('ps-hra').textContent = formatINR(g.hra);
+      document.getElementById('ps-special').textContent = formatINR(g.special);
+      document.getElementById('ps-gross').textContent = formatINR(g.gross);
+      document.getElementById('ps-pf').textContent = '-' + formatINR(g.pf);
+      document.getElementById('ps-tds').textContent = '-' + formatINR(g.tds);
+      document.getElementById('ps-deductions').textContent = '-' + formatINR(totalDed);
+      document.getElementById('ps-net').textContent = formatINR(net);
+
+      const modal = document.getElementById('payslip-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePayslipModal() {
+      const modal = document.getElementById('payslip-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Tasks & File Storage Validation (Max 5 MB rule)
+    function validateSelectedFile(input) {
+      const errEl = document.getElementById('file-error-msg');
+      const labelEl = document.getElementById('file-label-text');
+      const submitBtn = document.getElementById('task-submit-btn');
+
+      if (!input.files || !input.files[0]) {
+        selectedUploadFile = null;
+        errEl.classList.add('hidden');
+        labelEl.textContent = 'Click to select PDF, PNG, or DOCX';
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const file = input.files[0];
+      const sizeMB = +(file.size / (1024 * 1024)).toFixed(2);
+
+      if (file.size > 5 * 1024 * 1024) {
+        selectedUploadFile = null;
+        errEl.textContent = `File "${file.name}" is ${sizeMB} MB. Exceeds the 5.00 MB storage limit!`;
+        errEl.classList.remove('hidden');
+        labelEl.textContent = 'Please choose a file ≤ 5 MB';
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        selectedUploadFile = { name: file.name, sizeMB: Math.max(0.05, sizeMB) };
+        errEl.classList.add('hidden');
+        labelEl.textContent = `${file.name} (${selectedUploadFile.sizeMB} MB)`;
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function handleTaskSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('task-title-input').value.trim();
+      const assignee = document.getElementById('task-assignee-input').value;
+      const priority = document.getElementById('task-priority-input').value;
+
+      const fileObj = selectedUploadFile || { name: 'Policy_Attachment.pdf', sizeMB: 0.85 };
+
+      tasks.unshift({
+        id: 'TSK-' + (45 + tasks.length),
+        title,
+        assignee,
+        priority,
+        fileName: fileObj.name,
+        fileSizeMB: fileObj.sizeMB,
+        status: 'In Progress'
+      });
+
+      selectedUploadFile = null;
+      document.getElementById('file-label-text').textContent = 'Click to select PDF, PNG, or DOCX';
+      e.target.reset();
+      renderTasks();
+      renderDashboard();
+      showToast(`Task created & "${fileObj.name}" (${fileObj.sizeMB} MB) uploaded to bucket`, 'success');
+    }
+
+    function toggleTaskStatus(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status = task.status === 'Completed' ? 'In Progress' : 'Completed';
+      renderTasks();
+      renderDashboard();
+      showToast(`Task ${taskId} marked as ${task.status}`, 'info');
+    }
+
+    function renderTasks() {
+      document.getElementById('task-count-pill').textContent = `${tasks.length} Tasks`;
+      const priorityBadge = {
+        High: 'bg-rose-50 text-rose-700',
+        Medium: 'bg-amber-50 text-amber-700',
+        Low: 'bg-slate-100 text-slate-600'
+      };
+
+      document.getElementById('full-tasks-list').innerHTML = tasks.map(t => `
+        <div class="p-4 rounded-xl border border-slate-200/80 hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400">${t.id}</span>
+              <span class="font-bold text-xs text-slate-900">${t.title}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${priorityBadge[t.priority]}">${t.priority}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+              <span>Assignee: <strong class="text-slate-700">${t.assignee}</strong></span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">
+                <i data-lucide="paperclip" class="w-3 h-3 text-indigo-600"></i> ${t.fileName} (${t.fileSizeMB} MB)
+              </span>
+            </div>
+          </div>
+
+          <button onclick="toggleTaskStatus('${t.id}')" class="self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-semibold transition ${t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'}">
+            ${t.status === 'Completed' ? '✓ Completed' : '● In Progress'}
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Initialize Portal on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      renderEmployees();
+      renderLeaveRequests();
+      renderPayroll();
+      renderTasks();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
